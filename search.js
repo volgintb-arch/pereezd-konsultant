@@ -12,7 +12,7 @@ export function lookup(country, question) {
   const weight = (w) => Math.log(1 + sections.length / (sections.filter((s) => s.words.has(w)).length || 1));
   const q = [...new Set(stems(question))].map((w) => [w, weight(w)]);
   return sections.map((s) => ({ ...s, score: q.reduce((n, [w, k]) => n + (s.words.has(w) ? k : 0) + (s.head.has(w) ? 2 * k : 0), 0) }))
-    .filter((s) => s.score).sort((a, b) => b.score - a.score).slice(0, 2).map((s) => s.text.trim());
+    .filter((s) => s.score).sort((a, b) => b.score - a.score).slice(0, 3).map((s) => s.text.trim());
 }
 
 // Указатель по документам { id: {id, title, url, mark, fetched, alias, main, articles} }.
