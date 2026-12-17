@@ -89,9 +89,11 @@ export function getArticle(laws, docId, n) {
   return a ? { docId: d.id, doc: d.title, url: d.url, mark: d.mark, fetched: d.fetched, n, title: a.title ?? '', text: a.text.trim() } : null;
 }
 
+// Ссылку показываем модели читаемой: длинные «%D7%97…» она переписывает с ошибками.
+const readable = (u) => { try { return decodeURI(u); } catch { return u; } };
 export function lawsBlock(found) {
   if (!found.length) return '';
   return `\n\n<законы пояснение="Полные тексты статей, подобранные к вопросу. Текст на дату загрузки. Используй, чтобы ответить точнее и сослаться на статью. Если статья расходится с базой выше или с её датой, скажи об этом и посоветуй проверить действующую редакцию.">\n`
-    + found.map((f) => `<статья документ="${f.doc}" номер="${f.n}" источник="${f.mark} ${f.url}" загружено="${f.fetched}">\n${f.text}\n</статья>`).join('\n')
+    + found.map((f) => `<статья документ="${f.doc}" номер="${f.n}" источник="${f.mark} ${readable(f.url)}" загружено="${f.fetched}">\n${f.text}\n</статья>`).join('\n')
     + '\n</законы>';
 }

@@ -46,7 +46,9 @@ ${c.body}
 // Защита от выдуманных ссылок: возвращает адреса из ответа, которых нет в базе.
 export function unknownLinks(text, body) {
   // Модели обрамляют ссылки обратными кавычками и кавычками: их в адрес не берём.
-  const urls = (s) => (s.match(/https?:\/\/[^\s\])<>,;"'`»“”*]+/g) ?? []).map((u) => u.replace(/[.:!?/]+$/, ''));
+  // Адреса сравниваем раскодированными: «%D7%97…» и «חוק…» — одна и та же ссылка.
+  const decode = (u) => { try { return decodeURI(u); } catch { return u; } };
+  const urls = (s) => (s.match(/https?:\/\/[^\s\])<>,;"'`»“”*]+/g) ?? []).map((u) => decode(u.replace(/[.:!?/]+$/, '')));
   const known = new Set(urls(body)), list = [...known];
   // Адрес сайта или раздела, который есть в базе в начале полной ссылки, тоже не выдумка.
   return [...new Set(urls(text))].filter((u) => !known.has(u) && !list.some((k) => k.startsWith(u + '/')));
