@@ -45,9 +45,11 @@ ${c.body}
 
 // Защита от выдуманных ссылок: возвращает адреса из ответа, которых нет в базе.
 export function unknownLinks(text, body) {
-  const urls = (s) => (s.match(/https?:\/\/[^\s\])<>,;"»*]+/g) ?? []).map((u) => u.replace(/[.:!?/]+$/, ''));
-  const known = new Set(urls(body));
-  return [...new Set(urls(text))].filter((u) => !known.has(u));
+  // Модели обрамляют ссылки обратными кавычками и кавычками: их в адрес не берём.
+  const urls = (s) => (s.match(/https?:\/\/[^\s\])<>,;"'`»“”*]+/g) ?? []).map((u) => u.replace(/[.:!?/]+$/, ''));
+  const known = new Set(urls(body)), list = [...known];
+  // Адрес сайта или раздела, который есть в базе в начале полной ссылки, тоже не выдумка.
+  return [...new Set(urls(text))].filter((u) => !known.has(u) && !list.some((k) => k.startsWith(u + '/')));
 }
 
 // Защита от выдуманных дел: даты решений суда из ответа, которых нет в базе и в словах человека.
